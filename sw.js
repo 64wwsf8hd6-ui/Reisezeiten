@@ -1,5 +1,5 @@
 // Offline-Cache für die App. Bei Änderungen VERSION erhöhen.
-const VERSION = 'reisezeiten-v1';
+const VERSION = 'reisezeiten-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
