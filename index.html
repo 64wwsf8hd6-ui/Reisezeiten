@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reisezeiten</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Reisezeiten">
+<meta name="theme-color" content="#1062d6">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#f2f2f7; --card:#fff; --text:#1c1c1e; --muted:#6e6e73; --line:#e3e3e8;
+  --blue:#1062d6; --green:#1f9d55; --red:#d93025; --orange:#e67e00; --chip:#eef3fc;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --muted:#98989f; --line:#2c2c2e;
+    --blue:#3b8cff; --green:#34c06a; --red:#ff5b4f; --orange:#ff9f0a; --chip:#16233a; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 72px)}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}
+.status{display:flex;align-items:center;gap:10px;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
+.dot.on{background:var(--green)} .dot.trip{background:var(--blue)}
+.muted{color:var(--muted)} .small{font-size:14px}
+button{font:inherit;border:0;border-radius:14px;cursor:pointer}
+.big{width:100%;padding:26px 10px;font-size:26px;font-weight:700;color:#fff;background:var(--green);margin:14px 0 6px}
+.big.go{background:var(--red)}
+.big:disabled{background:var(--line);color:var(--muted)}
+.btn{padding:14px 16px;font-weight:600;background:var(--chip);color:var(--blue);width:100%}
+.btn.danger{color:var(--red)}
+.btn.primary{background:var(--blue);color:#fff}
+.row2{display:flex;gap:10px} .row2>*{flex:1}
+.today{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.today div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.today b{display:block;font-size:20px}
+/* Tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  display:flex;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+.tabs button{flex:1;background:none;color:var(--muted);font-size:12px;padding:6px 0}
+.tabs button.act{color:var(--blue)}
+.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
+.view{display:none}.view.act{display:block}
+/* Monat */
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.monthnav button{background:var(--card);color:var(--blue);width:44px;height:44px;font-size:22px}
+.monthnav h2{margin:0;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+td.num,th.num{text-align:right}
+tbody tr{cursor:pointer}
+tfoot td{font-weight:700;border-bottom:0}
+.tripcell{color:var(--blue);font-size:12px;line-height:1.25}
+.empty{text-align:center;color:var(--muted);padding:24px 0}
+.trips{margin-top:6px;font-size:14px}
+.trips div{padding:6px 0;border-bottom:1px solid var(--line)}
+.trips div:last-child{border-bottom:0}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+/* Formulare */
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);-webkit-appearance:none;appearance:none;min-height:46px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.clearable{position:relative}
+.clr{position:absolute;right:6px;bottom:7px;width:32px;height:32px;border-radius:50%;background:var(--line);color:var(--muted);font-size:16px;padding:0}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog .in{padding:18px}
+dialog h3{margin:0 0 4px}
+.actions{display:grid;gap:10px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);
+  background:#1c1c1e;color:#fff;padding:12px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:10;
+  box-shadow:0 6px 24px rgba(0,0,0,.25);white-space:nowrap;font-size:15px}
+.toast.show{display:flex}
+.toast button{background:none;color:#7fb2ff;font-weight:700;padding:0}
+#printArea{display:none}
+/* Druck / PDF */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#000;padding:0}
+  .wrap,.tabs,.toast,dialog{display:none!important}
+  #printArea{display:block;font:11pt/1.35 -apple-system,Helvetica,Arial,sans-serif;color:#000}
+  #printArea h1{font-size:18pt;margin:0 0 2mm}
+  #printArea .meta{margin-bottom:6mm;color:#333}
+  #printArea table{font-size:10pt}
+  #printArea th,#printArea td{border-bottom:1px solid #bbb;padding:5px 4px;color:#000}
+  #printArea th{color:#333}
+  #printArea tfoot td{border-top:2px solid #000}
+  #printArea h2{font-size:13pt;margin:8mm 0 2mm}
+  #printArea .foot{margin-top:8mm;font-size:9pt;color:#444}
+  #printArea .tl{padding:1.5mm 0;border-bottom:1px solid #ddd}
+  #printArea .tripcell{color:#000;font-size:9pt;white-space:nowrap}
+  tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- ===== HEUTE ===== -->
+  <section id="v-heute" class="view act">
+    <h1>Reisezeiten</h1>
+    <p class="sub" id="dateLine"></p>
+
+    <div class="card">
+      <div class="status"><span class="dot" id="workDot"></span><span id="workText"></span></div>
+      <button class="big" id="bigBtn"></button>
+      <div class="today">
+        <div><span class="muted small">Kommen</span><b id="tK">–</b></div>
+        <div><span class="muted small">Gehen</span><b id="tG">–</b></div>
+      </div>
+      <p class="small muted" id="tNet" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <div class="status"><span class="dot" id="tripDot"></span><span id="tripText"></span></div>
+      <p class="small muted" id="tripSub" style="margin:6px 0 12px"></p>
+      <button class="btn" id="tripBtn"></button>
+    </div>
+
+    <button class="btn" id="editToday">Heute bearbeiten / Zeit korrigieren</button>
+  </section>
+
+  <!-- ===== MONAT ===== -->
+  <section id="v-monat" class="view">
+    <div class="monthnav">
+      <button id="mPrev" aria-label="Vorheriger Monat">‹</button>
+      <h2 id="mTitle"></h2>
+      <button id="mNext" aria-label="Nächster Monat">›</button>
+    </div>
+    <div class="card" style="padding:8px 12px">
+      <div id="mTable"></div>
+    </div>
+    <div class="card" id="mTripsCard">
+      <b>Reisen in diesem Monat</b>
+      <div class="trips" id="mTrips"></div>
+    </div>
+    <div class="row2" style="margin-bottom:14px">
+      <button class="btn" id="addDay">+ Tag nachtragen</button>
+      <button class="btn primary" id="pdfBtn">PDF erstellen</button>
+    </div>
+    <p class="note">Tippe auf eine Zeile, um sie zu bearbeiten. Pause nach § 4 ArbZG: mehr als 6 Stunden ergeben 30 Minuten, mehr als 9 Stunden 45 Minuten Pause. Die Pause wird nur so weit abgezogen, dass die Arbeitszeit nicht unter 6 bzw. 9 Stunden fällt.</p>
+  </section>
+
+  <!-- ===== EINSTELLUNGEN ===== -->
+  <section id="v-einst" class="view">
+    <h1>Einstellungen</h1>
+    <div class="card">
+      <label for="sName" style="margin-top:0">Name (erscheint im PDF-Kopf)</label>
+      <input id="sName" autocomplete="name" placeholder="Vorname Nachname">
+    </div>
+    <div class="card">
+      <b>Datensicherung</b>
+      <p class="small muted">Die Daten liegen nur auf diesem iPhone. Sichere sie ab und zu als Datei, zum Beispiel in „Dateien“ oder OneDrive.</p>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn" id="exportBtn">Sicherung erstellen</button>
+        <button class="btn" id="importBtn">Sicherung wiederherstellen</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <button class="btn danger" id="wipeBtn">Alle Daten löschen</button>
+    </div>
+    <p class="note" id="storeInfo"></p>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button data-v="heute" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</button>
+  <button data-v="monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Monat</button>
+  <button data-v="einst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
+</nav>
+
+<!-- Bearbeiten-Dialog -->
+<dialog id="dlg">
+  <form class="in" method="dialog" id="dlgForm">
+    <h3 id="dlgTitle" tabindex="-1" autofocus style="outline:none">Tag bearbeiten</h3>
+    <label for="fDate">Datum</label>
+    <input type="date" id="fDate" required>
+    <div class="grid2">
+      <div class="clearable"><label for="fK">Kommen</label><input type="time" id="fK"><button type="button" class="clr" data-c="fK" aria-label="Leeren">✕</button></div>
+      <div class="clearable"><label for="fG">Gehen</label><input type="time" id="fG"><button type="button" class="clr" data-c="fG" aria-label="Leeren">✕</button></div>
+      <div class="clearable"><label for="fRB">Reisebeginn</label><input type="time" id="fRB"><button type="button" class="clr" data-c="fRB" aria-label="Leeren">✕</button></div>
+      <div class="clearable"><label for="fRE">Reiseende</label><input type="time" id="fRE"><button type="button" class="clr" data-c="fRE" aria-label="Leeren">✕</button></div>
+    </div>
+    <p class="small muted" style="margin:10px 0 0">Reisebeginn und Reiseende nur am ersten bzw. letzten Reisetag eintragen. Die Tage dazwischen gelten automatisch als Reisetage.</p>
+    <div class="actions">
+      <button class="btn primary" value="save" id="dlgSave">Speichern</button>
+      <button class="btn danger" type="button" id="dlgDel">Tag löschen</button>
+      <button class="btn" value="cancel" formnovalidate>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Rückgängig</button></div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+'use strict';
+const KEY = 'reisezeiten-v1';
+const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const WDL = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const $ = id => document.getElementById(id);
+
+// ---------- Speicher ----------
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.days) return d; }catch(e){}
+  return {name:'', days:{}};
+}
+let db = load();
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ alert('Speichern fehlgeschlagen: ' + e.message); }
+}
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+
+// ---------- Datum/Zeit-Helfer ----------
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm = d => pad(d.getHours())+':'+pad(d.getMinutes());
+const parseKey = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const toMin = t => { if(!t) return null; const [h,m]=t.split(':').map(Number); return h*60+m; };
+const fmtDur = m => (m<0?'-':'') + Math.floor(Math.abs(m)/60) + ':' + pad(Math.abs(m)%60);
+const fmtDate = k => { const d=parseKey(k); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear(); };
+const addDays = (k,n) => { const d=parseKey(k); d.setDate(d.getDate()+n); return dkey(d); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Pause nach § 4 ArbZG (gestaffelt, Netto fällt nie unter 6:00 bzw. 9:00)
+function pauseFor(brutto){
+  if(brutto <= 360) return 0;
+  if(brutto <= 390) return brutto - 360;
+  if(brutto <= 570) return 30;
+  if(brutto <= 585) return brutto - 540;
+  return 45;
+}
+function calc(day){
+  const k = toMin(day && day.k), g = toMin(day && day.g);
+  if(k==null || g==null) return null;
+  let b = g - k; if(b < 0) b += 1440; // über Mitternacht
+  const p = pauseFor(b);
+  return {brutto:b, pause:p, netto:b-p};
+}
+
+// ---------- Reisen aus den Tagen ableiten ----------
+function getTrips(){
+  const keys = Object.keys(db.days).sort();
+  const trips = []; let open = null;
+  for(const k of keys){
+    const d = db.days[k];
+    if(d.rb){ if(open) trips.push(open); open = {start:k, st:d.rb, end:null, et:null}; }
+    if(d.re){
+      if(open){ open.end = k; open.et = d.re; trips.push(open); open = null; }
+      else trips.push({start:null, st:null, end:k, et:d.re});
+    }
+  }
+  if(open) trips.push(open);
+  return trips;
+}
+function activeTrip(){ const t = getTrips(); const last = t[t.length-1]; return (last && last.start && !last.end) ? last : null; }
+function tripInfoFor(k, trips){
+  const today = dkey(new Date());
+  for(const t of trips){
+    const s = t.start || t.end, e = t.end || (today > s ? today : s);
+    if(k >= s && k <= e){
+      const parts = [];
+      if(t.start === k) parts.push('Beginn ' + t.st);
+      if(t.end === k) parts.push('Ende ' + t.et);
+      return parts.length ? parts.join('<br>') : 'unterwegs';
+    }
+  }
+  return '';
+}
+
+// ---------- Ansicht „Heute“ ----------
+function renderToday(){
+  const now = new Date(), k = dkey(now), d = db.days[k] || {};
+  $('dateLine').textContent = WDL[now.getDay()] + ', ' + fmtDate(k);
+  const big = $('bigBtn');
+  big.disabled = false; big.classList.remove('go');
+  if(!d.k){
+    big.textContent = 'KOMMEN'; $('workDot').className='dot'; $('workText').textContent='Nicht im Dienst';
+  } else if(!d.g){
+    big.textContent = 'GEHEN'; big.classList.add('go');
+    $('workDot').className='dot on'; $('workText').textContent='Im Dienst seit ' + d.k + ' Uhr';
+  } else {
+    big.textContent = 'Feierabend ✓'; big.disabled = true;
+    $('workDot').className='dot'; $('workText').textContent='Arbeitstag abgeschlossen';
+  }
+  $('tK').textContent = d.k || '–'; $('tG').textContent = d.g || '–';
+  const c = calc(d);
+  $('tNet').textContent = c ? ('Arbeitszeit ' + fmtDur(c.netto) + ' h (Anwesenheit ' + fmtDur(c.brutto) + ' h, Pause ' + c.pause + ' min)') : '';
+
+  const t = activeTrip();
+  if(t){
+    $('tripDot').className='dot trip'; $('tripText').textContent='Auf Dienstreise';
+    $('tripSub').textContent = 'Seit ' + WD[parseKey(t.start).getDay()] + ' ' + fmtDate(t.start) + ', ' + t.st + ' Uhr';
+    $('tripBtn').textContent = '✈︎ Reise beenden';
+  } else {
+    $('tripDot').className='dot'; $('tripText').textContent='Keine Reise aktiv';
+    $('tripSub').textContent = 'Drücke beim Losfahren auf „Reise beginnen“.';
+    $('tripBtn').textContent = '✈︎ Reise beginnen';
+  }
+}
+
+// ---------- Rückgängig ----------
+let undoSnap = null, toastTimer = null;
+function snapshot(){ undoSnap = JSON.stringify(db.days); }
+function toast(msg, undo){
+  $('toastMsg').textContent = msg;
+  $('toastUndo').style.display = undo ? '' : 'none';
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('toast').classList.remove('show'), 6000);
+}
+$('toastUndo').onclick = () => {
+  if(undoSnap){ db.days = JSON.parse(undoSnap); undoSnap = null; save(); renderAll(); }
+  $('toast').classList.remove('show');
+};
+
+$('bigBtn').onclick = () => {
+  const now = new Date(), k = dkey(now), t = hm(now);
+  snapshot();
+  const d = db.days[k] = db.days[k] || {};
+  if(!d.k){ d.k = t; toast('Kommen ' + t + ' gespeichert', true); }
+  else if(!d.g){ d.g = t; toast('Gehen ' + t + ' gespeichert', true); }
+  save(); renderAll();
+};
+$('tripBtn').onclick = () => {
+  const now = new Date(), k = dkey(now), t = hm(now);
+  snapshot();
+  const d = db.days[k] = db.days[k] || {};
+  if(activeTrip()){ d.re = t; toast('Reiseende ' + t + ' gespeichert', true); }
+  else { d.rb = t; toast('Reisebeginn ' + t + ' gespeichert', true); }
+  save(); renderAll();
+};
+$('editToday').onclick = () => openEdit(dkey(new Date()));
+
+// ---------- Monatsansicht ----------
+let curMonth = (()=>{ const n=new Date(); return {y:n.getFullYear(), m:n.getMonth()}; })();
+function monthRows(y, m){
+  const trips = getTrips(), rows = [];
+  const last = new Date(y, m+1, 0).getDate();
+  for(let i=1;i<=last;i++){
+    const k = y+'-'+pad(m+1)+'-'+pad(i);
+    const d = db.days[k], trip = tripInfoFor(k, trips);
+    if((d && (d.k||d.g||d.rb||d.re)) || trip) rows.push({k, d:d||{}, trip, c:calc(d)});
+  }
+  return rows;
+}
+function tripsInMonth(y, m){
+  const ms = y+'-'+pad(m+1)+'-01', me = y+'-'+pad(m+1)+'-31';
+  return getTrips().filter(t => { const s=t.start||t.end, e=t.end||'9999'; return s<=me && e>=ms; });
+}
+function tripLine(t){
+  const a = t.start ? (WD[parseKey(t.start).getDay()]+' '+fmtDate(t.start)+', '+t.st+' Uhr') : '?';
+  const b = t.end ? (WD[parseKey(t.end).getDay()]+' '+fmtDate(t.end)+', '+t.et+' Uhr') : 'läuft noch';
+  let dur = '';
+  if(t.start && t.end){
+    const s = parseKey(t.start); s.setHours(...t.st.split(':').map(Number));
+    const e = parseKey(t.end); e.setHours(...t.et.split(':').map(Number));
+    const mins = Math.round((e - s)/60000);
+    if(mins >= 0) dur = ' · Dauer ' + fmtDur(mins) + ' h';
+  }
+  return a + ' bis ' + b + dur;
+}
+function tableHTML(rows, forPrint){
+  if(!rows.length) return '<div class="empty">Keine Einträge in diesem Monat.</div>';
+  let sum = 0, days = 0;
+  let h = '<table><thead><tr><th>Datum</th><th>Reise</th><th class="num">Kommen</th><th class="num">Gehen</th>' +
+          (forPrint ? '<th class="num">Anwesend</th>' : '') + '<th class="num">Pause</th><th class="num">Arbeit</th></tr></thead><tbody>';
+  for(const r of rows){
+    const dt = parseKey(r.k);
+    if(r.c){ sum += r.c.netto; days++; }
+    h += '<tr data-k="'+r.k+'"><td>'+WD[dt.getDay()]+' '+pad(dt.getDate())+'.'+pad(dt.getMonth()+1)+'.</td>' +
+      '<td class="tripcell">'+r.trip+'</td>' +
+      '<td class="num">'+(r.d.k||'–')+'</td><td class="num">'+(r.d.g||'–')+'</td>' +
+      (forPrint ? '<td class="num">'+(r.c?fmtDur(r.c.brutto):'')+'</td>' : '') +
+      '<td class="num">'+(r.c?fmtDur(r.c.pause):'')+'</td>' +
+      '<td class="num"><b>'+(r.c?fmtDur(r.c.netto):'')+'</b></td></tr>';
+  }
+  h += '</tbody><tfoot><tr><td colspan="'+(forPrint?6:5)+'">Summe ('+days+' Arbeitstage)</td><td class="num">'+fmtDur(sum)+'</td></tr></tfoot></table>';
+  return h;
+}
+function renderMonth(){
+  const {y,m} = curMonth;
+  $('mTitle').textContent = MON[m] + ' ' + y;
+  $('mTable').innerHTML = tableHTML(monthRows(y,m), false);
+  const ts = tripsInMonth(y,m);
+  $('mTripsCard').style.display = ts.length ? '' : 'none';
+  $('mTrips').innerHTML = ts.map(t => '<div>'+esc(tripLine(t))+'</div>').join('');
+}
+$('mTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if(tr) openEdit(tr.dataset.k); });
+$('mPrev').onclick = () => { curMonth.m--; if(curMonth.m<0){curMonth.m=11;curMonth.y--;} renderMonth(); };
+$('mNext').onclick = () => { curMonth.m++; if(curMonth.m>11){curMonth.m=0;curMonth.y++;} renderMonth(); };
+$('addDay').onclick = () => {
+  const n = new Date(), k = (n.getFullYear()===curMonth.y && n.getMonth()===curMonth.m) ? dkey(n) : (curMonth.y+'-'+pad(curMonth.m+1)+'-01');
+  openEdit(k, true);
+};
+
+// ---------- PDF (über Drucken) ----------
+$('pdfBtn').onclick = () => {
+  const {y,m} = curMonth, ts = tripsInMonth(y,m);
+  const now = new Date();
+  $('printArea').innerHTML =
+    '<h1>Arbeitszeiten Dienstreisen – '+MON[m]+' '+y+'</h1>' +
+    '<div class="meta">'+(db.name ? '<b>'+esc(db.name)+'</b><br>' : '')+'Erstellt am '+fmtDate(dkey(now))+', '+hm(now)+' Uhr</div>' +
+    tableHTML(monthRows(y,m), true) +
+    (ts.length ? '<h2>Reisen</h2>' + ts.map(t => '<div class="tl">'+esc(tripLine(t))+'</div>').join('') : '') +
+    '<div class="foot">Pause nach § 4 ArbZG: über 6 Stunden 30 Minuten, über 9 Stunden 45 Minuten (gestaffelt). Zeiten minutengenau.</div>';
+  const old = document.title;
+  document.title = 'Reisezeiten_' + y + '-' + pad(m+1) + (db.name ? '_' + db.name.replace(/\s+/g,'_') : '');
+  setTimeout(() => { window.print(); setTimeout(()=>{ document.title = old; }, 1000); }, 50);
+};
+
+// ---------- Bearbeiten-Dialog ----------
+let editKey = null;
+function openEdit(k, isNew){
+  editKey = k;
+  const d = db.days[k] || {};
+  $('dlgTitle').textContent = isNew ? 'Tag nachtragen' : 'Tag bearbeiten';
+  $('fDate').value = k; $('fK').value = d.k||''; $('fG').value = d.g||''; $('fRB').value = d.rb||''; $('fRE').value = d.re||'';
+  $('dlgDel').style.display = db.days[k] ? '' : 'none';
+  $('dlg').showModal();
+}
+document.querySelectorAll('.clr').forEach(b => b.onclick = () => { $(b.dataset.c).value = ''; });
+$('dlgForm').addEventListener('submit', e => {
+  if(e.submitter && e.submitter.value !== 'save') return;
+  const k = $('fDate').value; if(!k) return;
+  if(k !== editKey && db.days[k] && !confirm('Für den '+fmtDate(k)+' gibt es schon Einträge. Überschreiben?')){ e.preventDefault(); return; }
+  snapshot();
+  if(k !== editKey) delete db.days[editKey];
+  const n = {};
+  if($('fK').value) n.k = $('fK').value;
+  if($('fG').value) n.g = $('fG').value;
+  if($('fRB').value) n.rb = $('fRB').value;
+  if($('fRE').value) n.re = $('fRE').value;
+  if(Object.keys(n).length) db.days[k] = n; else delete db.days[k];
+  save(); renderAll(); toast('Gespeichert', true);
+});
+$('dlgDel').onclick = () => {
+  if(!confirm('Alle Einträge vom '+fmtDate(editKey)+' löschen?')) return;
+  snapshot(); delete db.days[editKey]; save(); $('dlg').close(); renderAll(); toast('Tag gelöscht', true);
+};
+
+// ---------- Einstellungen ----------
+$('sName').addEventListener('input', e => { db.name = e.target.value.trim(); save(); });
+$('exportBtn').onclick = async () => {
+  const json = JSON.stringify(db, null, 1);
+  const name = 'Reisezeiten-Sicherung-' + dkey(new Date()) + '.json';
+  const file = new File([json], name, {type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:name}); return; }catch(e){ if(e.name==='AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if(!d || typeof d.days !== 'object') throw new Error('Keine gültige Sicherungsdatei');
+    if(!confirm('Sicherung mit '+Object.keys(d.days).length+' Tagen wiederherstellen? Aktuelle Daten werden ersetzt.')) return;
+    db = {name: d.name||'', days: d.days}; save(); renderAll(); toast('Sicherung wiederhergestellt');
+  }catch(err){ alert('Fehler: ' + err.message); }
+  e.target.value = '';
+};
+$('wipeBtn').onclick = () => {
+  if(!confirm('Wirklich ALLE Zeiten löschen? Das kann nicht rückgängig gemacht werden.')) return;
+  db = {name: db.name, days:{}}; save(); renderAll(); toast('Alle Daten gelöscht');
+};
+
+// ---------- Navigation ----------
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('act', x===b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('act', v.id === 'v-'+b.dataset.v));
+  window.scrollTo(0,0); renderAll();
+});
+
+function renderAll(){
+  renderToday(); renderMonth();
+  $('sName').value = db.name || '';
+  $('storeInfo').textContent = Object.keys(db.days).length + ' Tage gespeichert · Version 1.0';
+}
+renderAll();
+// Bei Rückkehr in die App / Tageswechsel aktualisieren
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ db = load(); renderAll(); } });
+setInterval(renderToday, 60000);
+
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+})();
+</script>
+</body>
+</html>
