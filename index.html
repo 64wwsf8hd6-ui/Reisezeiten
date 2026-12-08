@@ -16,11 +16,11 @@
 <style>
 :root{
   --bg:#f2f2f7; --card:#fff; --text:#1c1c1e; --muted:#6e6e73; --line:#e3e3e8;
-  --blue:#1062d6; --green:#1f9d55; --red:#d93025; --chip:#eef3fc;
+  --blue:#1062d6; --green:#1f9d55; --red:#d93025; --orange:#c76a00; --chip:#eef3fc;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --muted:#98989f; --line:#2c2c2e;
-    --blue:#3b8cff; --green:#34c06a; --red:#ff5b4f; --chip:#16233a; }
+    --blue:#3b8cff; --green:#34c06a; --red:#ff5b4f; --orange:#ff9f0a; --chip:#16233a; }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);
@@ -34,17 +34,25 @@ h1{font-size:28px;margin:8px 0 4px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
 .dot.on{background:var(--green)}
 .muted{color:var(--muted)} .small{font-size:14px}
-button{font:inherit;border:0;border-radius:14px;cursor:pointer}
+button{font:inherit;border:0;border-radius:14px;cursor:pointer;color:inherit}
 .big{width:100%;padding:30px 10px;font-size:28px;font-weight:700;color:#fff;background:var(--green);margin:14px 0 6px}
 .big.go{background:var(--red)}
 .big:disabled{background:var(--line);color:var(--muted)}
 .btn{padding:14px 16px;font-weight:600;background:var(--chip);color:var(--blue);width:100%}
 .btn.danger{color:var(--red)}
 .btn.primary{background:var(--blue);color:#fff}
+.btn.slim{padding:10px 12px;font-size:15px}
 .row2{display:flex;gap:10px} .row2>*{flex:1}
 .today{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .today div{background:var(--bg);border-radius:10px;padding:8px 10px}
 .today b{display:block;font-size:20px}
+.pts{list-style:none;margin:12px 0 0;padding:0;font-size:15px}
+.pts li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.pts .tm{font-variant-numeric:tabular-nums;font-weight:600;flex:none;width:46px}
+.pts .lbl{color:var(--muted);flex:none;width:66px}
+.pts .ort{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pend{color:var(--orange)}
+.kmline{margin:10px 0 0;font-weight:600}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
   display:flex;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:5}
 .tabs button{flex:1;background:none;color:var(--muted);font-size:12px;padding:6px 0}
@@ -55,28 +63,32 @@ button{font:inherit;border:0;border-radius:14px;cursor:pointer}
 .monthnav button{background:var(--card);color:var(--blue);width:44px;height:44px;font-size:22px}
 .monthnav h2{margin:0;font-size:20px}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-th,td{padding:10px 4px;text-align:left;border-bottom:1px solid var(--line)}
-th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+th,td{padding:10px 4px 2px;text-align:left}
+th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.02em;padding-bottom:8px;border-bottom:1px solid var(--line)}
 td.num,th.num{text-align:right}
 tbody tr{cursor:pointer}
-tfoot td{font-weight:700;border-bottom:0}
+tr.route td{padding:0 4px 10px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+tfoot td{font-weight:700;padding-top:12px}
 .empty{text-align:center;color:var(--muted);padding:24px 0}
 .note{font-size:12px;color:var(--muted);margin-top:10px}
 label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);-webkit-appearance:none;appearance:none;min-height:46px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:7fr 10fr;gap:10px;align-items:end}
 .clearable{position:relative}
 .clr{position:absolute;right:6px;bottom:7px;width:32px;height:32px;border-radius:50%;background:var(--line);color:var(--muted);font-size:16px;padding:0}
-dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--text)}
+.sect{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}
+.stoprow{display:grid;grid-template-columns:7fr 10fr 40px;gap:8px;align-items:center;margin-top:8px}
+.stoprow button{width:40px;height:40px;border-radius:50%;background:var(--line);color:var(--muted);padding:0}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--text)}
 dialog::backdrop{background:rgba(0,0,0,.4)}
 dialog .in{padding:18px}
 dialog h3{margin:0 0 4px}
 .actions{display:grid;gap:10px;margin-top:18px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);
   background:#1c1c1e;color:#fff;padding:12px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:10;
-  box-shadow:0 6px 24px rgba(0,0,0,.25);white-space:nowrap;font-size:15px}
+  box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);font-size:15px}
 .toast.show{display:flex}
-.toast button{background:none;color:#7fb2ff;font-weight:700;padding:0}
+.toast button{background:none;color:#7fb2ff;font-weight:700;padding:0;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -95,6 +107,9 @@ dialog h3{margin:0 0 4px}
         <div><span class="muted small">Gehen</span><b id="tG">–</b></div>
       </div>
       <p class="small muted" id="tNet" style="margin:10px 0 0"></p>
+      <ul class="pts" id="tPts"></ul>
+      <p class="kmline" id="tKm"></p>
+      <button class="btn slim" id="stopBtn" style="margin-top:12px">📍 Zwischenstopp (z. B. Ankunft Kunde)</button>
     </div>
 
     <button class="btn" id="editToday">Heute bearbeiten / Zeit korrigieren</button>
@@ -114,7 +129,7 @@ dialog h3{margin:0 0 4px}
       <button class="btn" id="addDay">+ Tag nachtragen</button>
       <button class="btn primary" id="pdfBtn">PDF erstellen</button>
     </div>
-    <p class="note">Tippe auf eine Zeile, um sie zu bearbeiten. Pause nach § 4 ArbZG: mehr als 6 Stunden ergeben 30 Minuten, mehr als 9 Stunden 45 Minuten Pause. Die Pause wird nur so weit abgezogen, dass die Arbeitszeit nicht unter 6 bzw. 9 Stunden fällt.</p>
+    <p class="note">Tippe auf eine Zeile, um Zeiten, Orte oder Kilometer zu ändern. Pause nach § 4 ArbZG: mehr als 6 Stunden ergeben 30 Minuten, mehr als 9 Stunden 45 Minuten Pause (gestaffelt). Kilometer sind Straßen-km der Route über alle Orte des Tages (Routenplaner). Orte und Routen: © OpenStreetMap-Mitwirkende.</p>
   </section>
 
   <!-- ===== EINSTELLUNGEN ===== -->
@@ -123,6 +138,10 @@ dialog h3{margin:0 0 4px}
     <div class="card">
       <label for="sName" style="margin-top:0">Name (erscheint im PDF-Kopf)</label>
       <input id="sName" autocomplete="name" placeholder="Vorname Nachname">
+    </div>
+    <div class="card">
+      <b>Standort</b>
+      <p class="small muted" style="margin-bottom:0">Bei Kommen, Gehen und Zwischenstopp wird die Position gespeichert. Ortsname und Straßen-km werden über OpenStreetMap ermittelt, sobald Internet da ist. Dabei werden nur Koordinaten bzw. Ortsnamen übertragen, keine Zeiten und kein Name.</p>
     </div>
     <div class="card">
       <b>Datensicherung</b>
@@ -152,10 +171,29 @@ dialog h3{margin:0 0 4px}
     <h3 id="dlgTitle" tabindex="-1" autofocus style="outline:none">Tag bearbeiten</h3>
     <label for="fDate">Datum</label>
     <input type="date" id="fDate" required>
+
     <div class="grid2">
       <div class="clearable"><label for="fK">Kommen</label><input type="time" id="fK"><button type="button" class="clr" data-c="fK" aria-label="Leeren">✕</button></div>
-      <div class="clearable"><label for="fG">Gehen</label><input type="time" id="fG"><button type="button" class="clr" data-c="fG" aria-label="Leeren">✕</button></div>
+      <div><label for="fKO">Ort Kommen</label><input id="fKO" placeholder="z. B. Stuttgart" autocomplete="off"></div>
     </div>
+
+    <div class="sect">
+      <label style="margin-top:8px">Zwischenstopps</label>
+      <div id="fStops"></div>
+      <button type="button" class="btn slim" id="addStop" style="margin-top:8px">+ Zwischenstopp</button>
+    </div>
+
+    <div class="grid2 sect">
+      <div class="clearable"><label for="fG">Gehen</label><input type="time" id="fG"><button type="button" class="clr" data-c="fG" aria-label="Leeren">✕</button></div>
+      <div><label for="fGO">Ort Gehen</label><input id="fGO" placeholder="z. B. Esslingen" autocomplete="off"></div>
+    </div>
+
+    <div class="sect">
+      <label for="fKm">Kilometer (leer lassen = automatisch)</label>
+      <input id="fKm" type="number" inputmode="numeric" min="0" step="1" placeholder="automatisch">
+    </div>
+    <p class="small muted" style="margin:10px 0 0">Wenn du einen Ort änderst, werden die Straßen-km automatisch neu berechnet (bei Internet).</p>
+
     <div class="actions">
       <button class="btn primary" value="save" id="dlgSave">Speichern</button>
       <button class="btn danger" type="button" id="dlgDel">Tag löschen</button>
@@ -170,13 +208,15 @@ dialog h3{margin:0 0 4px}
 (function(){
 'use strict';
 const KEY = 'reisezeiten-v1';
-const VERSION = '1.2';
+const VERSION = '1.3';
 const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 const WDL = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const TYP = {k:'Kommen', s:'Zwischenstopp', g:'Gehen'};
 const $ = id => document.getElementById(id);
 
 // ---------- Speicher ----------
+// Tag: { k:'08:00', g:'17:00', pts:[{typ:'k'|'s'|'g', t:'08:00', lat, lon, ort, ortM, loc}], km, kmM }
 function load(){
   try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.days) return d; }catch(e){}
   return {name:'', days:{}};
@@ -188,7 +228,7 @@ function save(){
 }
 if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
 
-// ---------- Datum/Zeit-Helfer ----------
+// ---------- Helfer ----------
 const pad = n => String(n).padStart(2,'0');
 const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hm = d => pad(d.getHours())+':'+pad(d.getMinutes());
@@ -196,21 +236,144 @@ const parseKey = k => { const [y,m,d]=k.split('-').map(Number); return new Date(
 const toMin = t => { if(!t) return null; const [h,m]=t.split(':').map(Number); return h*60+m; };
 const fmtDur = m => Math.floor(m/60) + ':' + pad(m%60);
 const fmtDate = k => { const d=parseKey(k); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear(); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// Pause nach § 4 ArbZG (gestaffelt, Arbeitszeit fällt nie unter 6:00 bzw. 9:00)
-function pauseFor(brutto){
-  if(brutto <= 360) return 0;
-  if(brutto <= 390) return brutto - 360;
-  if(brutto <= 570) return 30;
-  if(brutto <= 585) return brutto - 540;
+function pauseFor(b){
+  if(b <= 360) return 0;
+  if(b <= 390) return b - 360;
+  if(b <= 570) return 30;
+  if(b <= 585) return b - 540;
   return 45;
 }
 function calc(day){
   const k = toMin(day && day.k), g = toMin(day && day.g);
   if(k==null || g==null) return null;
-  let b = g - k; if(b < 0) b += 1440; // über Mitternacht
+  let b = g - k; if(b < 0) b += 1440;
   const p = pauseFor(b);
   return {brutto:b, pause:p, netto:b-p};
+}
+
+// ---------- Orte & Kilometer ----------
+const ptsOf = d => (d && d.pts) ? d.pts : [];
+const ptOf = (d, typ) => ptsOf(d).find(p => p.typ === typ);
+const stopsOf = d => ptsOf(d).filter(p => p.typ === 's');
+function ortText(p){
+  if(!p) return '';
+  if(p.ort) return p.ort;
+  if(p.loc === 'pending') return 'Standort…';
+  if(p.lat != null) return 'Ort wird ermittelt…';
+  if(p.loc === 'fail') return 'kein Standort';
+  return '';
+}
+function routeText(d){ return ptsOf(d).map(p => p.ort || ortText(p) || '?').join(' › '); }
+function kmOf(d){ if(!d) return null; if(d.kmM != null) return d.kmM; return d.km != null ? d.km : null; }
+function kmStatus(d){
+  if(!d) return '';
+  if(d.kmM != null) return '';
+  if(d.km != null) return '';
+  const p = ptsOf(d);
+  if(p.length < 2) return '';
+  if(d.kmFail) return 'km nicht ermittelbar';
+  if(p.some(x => x.loc === 'pending' || (x.lat == null && x.ort && !x.geoFail))) return 'km folgen';
+  if(p.some(x => x.lat == null)) return 'km bitte eintragen';
+  return navigator.onLine ? 'km werden berechnet…' : 'km folgen (offline)';
+}
+function sortPts(d){
+  const order = {k:0, s:1, g:2};
+  d.pts.sort((a,b) => (order[a.typ]-order[b.typ]) || ((toMin(a.t)??0) - (toMin(b.t)??0)));
+}
+
+function locate(){
+  return new Promise(res => {
+    if(!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(
+      p => res({lat:+p.coords.latitude.toFixed(5), lon:+p.coords.longitude.toFixed(5), acc:Math.round(p.coords.accuracy)}),
+      () => res(null),
+      {enableHighAccuracy:true, timeout:20000, maximumAge:120000});
+  });
+}
+const NOM = 'https://nominatim.openstreetmap.org/';
+const FETCH_OPT = {referrerPolicy:'strict-origin-when-cross-origin', headers:{'Accept-Language':'de'}};
+async function reverseGeo(lat, lon){
+  const r = await fetch(NOM+'reverse?format=jsonv2&zoom=10&accept-language=de&lat='+lat+'&lon='+lon, FETCH_OPT);
+  if(!r.ok) throw new Error('http');
+  const j = await r.json(), a = j.address || {};
+  return a.city || a.town || a.village || a.municipality || a.suburb || a.county || j.name || (lat.toFixed(3)+', '+lon.toFixed(3));
+}
+async function forwardGeo(q){
+  const r = await fetch(NOM+'search?format=jsonv2&limit=1&countrycodes=de&accept-language=de&q='+encodeURIComponent(q), FETCH_OPT);
+  if(!r.ok) throw new Error('http');
+  const j = await r.json();
+  return j && j[0] ? {lat:+(+j[0].lat).toFixed(5), lon:+(+j[0].lon).toFixed(5)} : null;
+}
+async function routeKm(pts){
+  const coords = pts.map(p => p.lon+','+p.lat).join(';');
+  const hosts = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'];
+  let lastErr = null;
+  for(const h of hosts){
+    try{
+      const r = await fetch(h + coords + '?overview=false', {referrerPolicy:'strict-origin-when-cross-origin'});
+      const j = await r.json();
+      if(j.code === 'Ok' && j.routes && j.routes[0]) return Math.round(j.routes[0].distance / 1000);
+      if(j.code === 'NoRoute') return -1;
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error('route');
+}
+
+let resolving = false, resolveAgain = false;
+async function resolveAll(){
+  if(resolving){ resolveAgain = true; return; }
+  if(!navigator.onLine) return;
+  resolving = true;
+  try{
+    const keys = Object.keys(db.days).sort().reverse();
+    for(const k of keys){
+      const d = db.days[k]; if(!d || !d.pts) continue;
+      let changed = false;
+      for(const p of d.pts){
+        try{
+          if(p.lat != null && !p.ort){ p.ort = await reverseGeo(p.lat, p.lon); changed = true; await sleep(1100); }
+          else if(p.lat == null && p.ort && !p.geoFail && p.loc !== 'pending'){
+            const c = await forwardGeo(p.ort);
+            if(c){ p.lat = c.lat; p.lon = c.lon; } else p.geoFail = true;
+            changed = true; await sleep(1100);
+          }
+        }catch(e){ /* Netzproblem: später erneut */ }
+      }
+      const ready = d.pts.length >= 2 && d.pts.every(p => p.lat != null);
+      if(ready && d.km == null && !d.kmFail){
+        try{ const km = await routeKm(d.pts); if(km < 0) d.kmFail = true; else d.km = km; changed = true; }
+        catch(e){ /* später erneut */ }
+      }
+      if(changed){ save(); renderAll(); }
+    }
+  } finally {
+    resolving = false;
+    if(resolveAgain){ resolveAgain = false; resolveAll(); }
+  }
+}
+window.addEventListener('online', resolveAll);
+
+// ---------- Erfassen ----------
+async function addPoint(typ){
+  const now = new Date(), k = dkey(now), t = hm(now);
+  snapshot();
+  const d = db.days[k] = db.days[k] || {};
+  if(typ === 'k') d.k = t;
+  if(typ === 'g') d.g = t;
+  d.pts = d.pts || [];
+  if(typ !== 's'){ d.pts = d.pts.filter(p => p.typ !== typ); }
+  const p = {typ, t, loc:'pending'};
+  d.pts.push(p); sortPts(d);
+  delete d.km; delete d.kmFail;
+  save(); renderAll();
+  toast(TYP[typ] + ' ' + t + ' gespeichert · Standort wird ermittelt…', true);
+  const pos = await locate();
+  if(pos){ p.lat = pos.lat; p.lon = pos.lon; p.acc = pos.acc; delete p.loc; }
+  else { p.loc = 'fail'; toast('Standort nicht verfügbar – Ort bitte später in der Korrektur eintragen', false); }
+  save(); renderAll(); resolveAll();
 }
 
 // ---------- Ansicht „Heute“ ----------
@@ -228,9 +391,18 @@ function renderToday(){
     big.textContent = 'Feierabend ✓'; big.disabled = true;
     $('workDot').className='dot'; $('workText').textContent='Arbeitstag abgeschlossen';
   }
+  $('stopBtn').style.display = (d.k && !d.g) ? '' : 'none';
   $('tK').textContent = d.k || '–'; $('tG').textContent = d.g || '–';
   const c = calc(d);
   $('tNet').textContent = c ? ('Arbeitszeit ' + fmtDur(c.netto) + ' h (Anwesenheit ' + fmtDur(c.brutto) + ' h, Pause ' + c.pause + ' min)') : '';
+  $('tPts').innerHTML = ptsOf(d).map(p => {
+    const o = ortText(p), pend = !p.ort;
+    return '<li><span class="tm">'+esc(p.t||'')+'</span><span class="lbl">'+({k:'Kommen', s:'Stopp', g:'Gehen'})[p.typ]+'</span><span class="ort'+(pend?' pend':'')+'">'+esc(o)+'</span></li>';
+  }).join('');
+  const km = kmOf(d), st = kmStatus(d);
+  $('tKm').textContent = km != null ? ('Strecke: ' + km + ' km' + (d.kmM != null ? ' (manuell)' : '')) : st;
+  $('tKm').className = 'kmline' + (km == null ? ' pend' : '');
+  $('tKm').style.display = (km != null || st) ? '' : 'none';
 }
 
 // ---------- Rückgängig ----------
@@ -248,13 +420,10 @@ $('toastUndo').onclick = () => {
 };
 
 $('bigBtn').onclick = () => {
-  const now = new Date(), k = dkey(now), t = hm(now);
-  snapshot();
-  const d = db.days[k] = db.days[k] || {};
-  if(!d.k){ d.k = t; toast('Kommen ' + t + ' gespeichert', true); }
-  else if(!d.g){ d.g = t; toast('Gehen ' + t + ' gespeichert', true); }
-  save(); renderAll();
+  const d = db.days[dkey(new Date())] || {};
+  if(!d.k) addPoint('k'); else if(!d.g) addPoint('g');
 };
+$('stopBtn').onclick = () => addPoint('s');
 $('editToday').onclick = () => openEdit(dkey(new Date()));
 
 // ---------- Monatsansicht ----------
@@ -263,7 +432,7 @@ function monthRows(y, m){
   const rows = [], last = new Date(y, m+1, 0).getDate();
   for(let i=1;i<=last;i++){
     const k = y+'-'+pad(m+1)+'-'+pad(i), d = db.days[k];
-    if(d && (d.k || d.g)) rows.push({k, d, c:calc(d)});
+    if(d && (d.k || d.g || ptsOf(d).length)) rows.push({k, d, c:calc(d)});
   }
   return rows;
 }
@@ -271,17 +440,22 @@ function renderMonth(){
   const {y,m} = curMonth, rows = monthRows(y,m);
   $('mTitle').textContent = MON[m] + ' ' + y;
   if(!rows.length){ $('mTable').innerHTML = '<div class="empty">Keine Einträge in diesem Monat.</div>'; return; }
-  let sum = 0, days = 0;
-  let h = '<table><thead><tr><th>Datum</th><th class="num">Kommen</th><th class="num">Gehen</th><th class="num">Pause</th><th class="num">Arbeit</th></tr></thead><tbody>';
+  let sum = 0, days = 0, kmSum = 0;
+  let h = '<table><thead><tr><th>Datum</th><th class="num">Kommen</th><th class="num">Gehen</th><th class="num">Arbeit</th><th class="num">km</th></tr></thead><tbody>';
   for(const r of rows){
-    const dt = parseKey(r.k);
+    const dt = parseKey(r.k), km = kmOf(r.d);
     if(r.c){ sum += r.c.netto; days++; }
+    if(km != null) kmSum += km;
+    const route = ptsOf(r.d).length ? routeText(r.d) : '';
+    const st = km == null ? kmStatus(r.d) : '';
     h += '<tr data-k="'+r.k+'"><td>'+WD[dt.getDay()]+' '+pad(dt.getDate())+'.'+pad(dt.getMonth()+1)+'.</td>' +
       '<td class="num">'+(r.d.k||'–')+'</td><td class="num">'+(r.d.g||'–')+'</td>' +
-      '<td class="num">'+(r.c?fmtDur(r.c.pause):'')+'</td>' +
-      '<td class="num"><b>'+(r.c?fmtDur(r.c.netto):'')+'</b></td></tr>';
+      '<td class="num"><b>'+(r.c?fmtDur(r.c.netto):'')+'</b></td>' +
+      '<td class="num">'+(km!=null ? km + (r.d.kmM!=null?'*':'') : '')+'</td></tr>' +
+      '<tr class="route" data-k="'+r.k+'"><td colspan="5">'+(route ? esc(route) : '&nbsp;')+(st ? ' <span class="pend">· '+esc(st)+'</span>' : '')+'</td></tr>';
   }
-  h += '</tbody><tfoot><tr><td colspan="4">Summe ('+days+' Tage)</td><td class="num">'+fmtDur(sum)+'</td></tr></tfoot></table>';
+  h += '</tbody><tfoot><tr><td colspan="3">Summe ('+days+' Tage)</td><td class="num">'+fmtDur(sum)+'</td><td class="num">'+kmSum+'</td></tr></tfoot></table>';
+  if(rows.some(r => r.d.kmM != null)) h += '<p class="note">* km manuell eingetragen</p>';
   $('mTable').innerHTML = h;
 }
 $('mTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if(tr) openEdit(tr.dataset.k); });
@@ -292,87 +466,122 @@ $('addDay').onclick = () => {
   openEdit(k, true);
 };
 
-// ---------- PDF direkt erzeugen (ohne Drucken) ----------
-// Text in PDF-Zeichenkette (WinAnsi) umwandeln
-const WIN = {'€':0x80,'„':0x84,'…':0x85,'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95,'–':0x96,'—':0x97};
+// ---------- PDF (A4 quer, direkt erzeugt) ----------
+const WIN = {'€':0x80,'‚':0x82,'„':0x84,'…':0x85,'‹':0x8B,'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95,'–':0x96,'—':0x97,'›':0x9B};
+function winCode(ch){
+  if(WIN[ch]) return WIN[ch];
+  let c = ch.charCodeAt(0);
+  if(c <= 255) return c;
+  const base = ch.normalize('NFD')[0]; c = base.charCodeAt(0);
+  return c <= 255 ? c : 63;
+}
 function pstr(s){
   let o = '';
   for(const ch of String(s)){
-    let c = WIN[ch] || ch.charCodeAt(0); if(c > 255) c = 63;
-    if(c===40 || c===41 || c===92) o += '\\' + ch;
+    const c = winCode(ch);
+    if(c===40 || c===41 || c===92) o += '\\' + String.fromCharCode(c);
     else if(c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3,'0');
-    else o += ch;
+    else o += String.fromCharCode(c);
   }
   return o;
 }
-// Breite für Rechtsbündigkeit (Helvetica-Metriken der benutzten Zeichen)
-const HW = { // Helvetica [normal, fett]
-  ':':[278,333],' ':[278,278],'–':[556,556],'(':[333,333],')':[333,333],
-  A:[667,722],G:[778,778],K:[667,722],P:[667,667],S:[667,667],
-  a:[556,556],b:[556,611],e:[556,556],g:[556,611],h:[556,611],i:[222,278],m:[833,889],n:[556,611],
-  o:[556,611],r:[333,389],s:[500,556],t:[278,333],u:[556,611],v:[500,556],w:[722,778],z:[500,500]
-};
-function textW(s, size, bold){
-  let w = 0;
-  for(const ch of s) w += HW[ch] ? HW[ch][bold?1:0] : 556; // Ziffern = 556
-  return w * size / 1000;
+// Helvetica-Breiten (1/1000 em) für Zeichen 32..126: [normal], [fett]
+const HR = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+function charW(ch, bold){
+  const t = bold ? HB : HR;
+  if(ch === 'ß') return 611;
+  if(ch === '…') return 1000;
+  if(ch === '›' || ch === '‹') return 333;
+  if(ch === '–') return 556;
+  let c = ch.charCodeAt(0);
+  if(c > 126){ c = ch.normalize('NFD').charCodeAt(0); }
+  return (c >= 32 && c <= 126) ? t[c-32] : 556;
+}
+function textW(s, size, bold){ let w = 0; for(const ch of String(s)) w += charW(ch, bold); return w * size / 1000; }
+function fit(s, maxW, size, bold){
+  s = String(s);
+  if(textW(s, size, bold) <= maxW) return s;
+  while(s.length > 1 && textW(s + '…', size, bold) > maxW) s = s.slice(0, -1);
+  return s.trimEnd() + '…';
 }
 function buildPDF(y, m){
   const rows = monthRows(y, m), now = new Date();
-  const W = 595.28, H = 841.89, L = 50, R = W - 50;
+  const W = 841.89, H = 595.28, L = 36, R = W - 36;
   const pages = []; let ops = [], cy;
   const txt = (x, yy, s, size, bold) => ops.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+x.toFixed(2)+' '+yy.toFixed(2)+' Td ('+pstr(s)+') Tj ET');
   const rtxt = (x, yy, s, size, bold) => txt(x - textW(s, size, bold), yy, s, size, bold);
   const line = (x1, yy, x2, gray, w) => ops.push(gray+' G '+w+' w '+x1+' '+yy.toFixed(2)+' m '+x2+' '+yy.toFixed(2)+' l S');
-  const cols = [ {x:L, t:'Datum', a:'l'}, {x:235, t:'Kommen', a:'r'}, {x:305, t:'Gehen', a:'r'},
-                 {x:385, t:'Anwesenheit', a:'r'}, {x:450, t:'Pause', a:'r'}, {x:R, t:'Arbeitszeit', a:'r'} ];
+  // Spalten: l = linksbündig ab x (Breite w), r = rechtsbündig bis x
+  const C = {
+    dat:{x:L, a:'l', w:68, t:'Datum'},
+    k:{x:138, a:'r', t:'Kommen'},
+    ko:{x:146, a:'l', w:118, t:'Ort Kommen'},
+    g:{x:300, a:'r', t:'Gehen'},
+    go:{x:308, a:'l', w:118, t:'Ort Gehen'},
+    st:{x:434, a:'l', w:166, t:'Zwischenstopps'},
+    an:{x:648, a:'r', t:'Anwesend'},
+    pa:{x:690, a:'r', t:'Pause'},
+    ar:{x:748, a:'r', t:'Arbeitszeit'},
+    km:{x:R, a:'r', t:'km'}
+  };
+  const FS = 9;
+  function cell(c, s, bold){
+    if(s == null || s === '') return;
+    if(c.a === 'l') txt(c.x, cy, fit(s, c.w, FS, bold), FS, bold); else rtxt(c.x, cy, s, FS, bold);
+  }
   function header(first){
-    cy = H - 60;
+    cy = H - 44;
     if(first){
-      txt(L, cy, 'Arbeitszeiten Dienstreisen – ' + MON[m] + ' ' + y, 16, true); cy -= 22;
-      if(db.name){ txt(L, cy, db.name, 11, true); cy -= 15; }
-      txt(L, cy, 'Erstellt am ' + fmtDate(dkey(now)) + ', ' + hm(now) + ' Uhr', 9, false); cy -= 28;
+      txt(L, cy, 'Arbeitszeiten Dienstreisen – ' + MON[m] + ' ' + y, 15, true);
+      rtxt(R, cy, 'Erstellt am ' + fmtDate(dkey(now)) + ', ' + hm(now) + ' Uhr', 8, false);
+      cy -= 18;
+      if(db.name){ txt(L, cy, db.name, 11, true); }
+      cy -= 24;
     } else {
-      txt(L, cy, MON[m] + ' ' + y + ' (Fortsetzung)', 11, true); cy -= 24;
+      txt(L, cy, MON[m] + ' ' + y + ' (Fortsetzung)', 11, true); cy -= 22;
     }
-    for(const c of cols) (c.a==='l' ? txt : rtxt)(c.x, cy, c.t, 9, true);
-    cy -= 7; line(L, cy, R, 0, 1); cy -= 15;
+    for(const key in C){ const c = C[key]; (c.a==='l' ? txt : rtxt)(c.x, cy, c.t, 8, true); }
+    cy -= 6; line(L, cy, R, 0, 1); cy -= 13;
   }
   function newPage(){ pages.push(ops.join('\n')); ops = []; header(false); }
   header(true);
-  let sum = 0, days = 0;
+  let sum = 0, days = 0, kmSum = 0, anyManual = false;
   if(!rows.length){ txt(L, cy, 'Keine Einträge in diesem Monat.', 10, false); cy -= 18; }
   for(const r of rows){
-    if(cy < 110) newPage();
-    const dt = parseKey(r.k);
-    txt(L, cy, WD[dt.getDay()] + '  ' + fmtDate(r.k), 10, false);
-    rtxt(235, cy, r.d.k || '–', 10, false);
-    rtxt(305, cy, r.d.g || '–', 10, false);
+    if(cy < 80) newPage();
+    const dt = parseKey(r.k), d = r.d, km = kmOf(d);
+    cell(C.dat, WD[dt.getDay()] + '  ' + fmtDate(r.k));
+    cell(C.k, d.k || '–');
+    cell(C.ko, (ptOf(d,'k')||{}).ort || '');
+    cell(C.g, d.g || '–');
+    cell(C.go, (ptOf(d,'g')||{}).ort || '');
+    cell(C.st, stopsOf(d).map(p => p.ort || '?').join(' › '));
     if(r.c){
-      rtxt(385, cy, fmtDur(r.c.brutto), 10, false);
-      rtxt(450, cy, fmtDur(r.c.pause), 10, false);
-      rtxt(R, cy, fmtDur(r.c.netto), 10, true);
+      cell(C.an, fmtDur(r.c.brutto)); cell(C.pa, fmtDur(r.c.pause)); cell(C.ar, fmtDur(r.c.netto), true);
       sum += r.c.netto; days++;
     }
-    cy -= 7; line(L, cy, R, 0.75, 0.5); cy -= 13;
+    if(km != null){ cell(C.km, km + (d.kmM != null ? '*' : '')); kmSum += km; if(d.kmM != null) anyManual = true; }
+    cy -= 6; line(L, cy, R, 0.75, 0.5); cy -= 12;
   }
-  cy += 6; line(L, cy, R, 0, 1.2); cy -= 16;
-  txt(L, cy, 'Summe (' + days + ' Tage)', 10, true);
-  rtxt(R, cy, fmtDur(sum) + ' h', 10, true);
-  cy -= 30;
-  txt(L, cy, 'Pause nach § 4 ArbZG: über 6 Stunden 30 Minuten, über 9 Stunden 45 Minuten (gestaffelt).', 8, false); cy -= 11;
-  txt(L, cy, 'Zeiten minutengenau erfasst.', 8, false);
+  cy += 5; line(L, cy, R, 0, 1.2); cy -= 14;
+  txt(L, cy, 'Summe (' + days + ' Tage)', 9.5, true);
+  rtxt(C.ar.x, cy, fmtDur(sum) + ' h', 9.5, true);
+  rtxt(R, cy, kmSum + ' km', 9.5, true);
+  cy -= 26;
+  const notes = [
+    'Pause nach § 4 ArbZG: über 6 Stunden 30 Minuten, über 9 Stunden 45 Minuten (gestaffelt). Zeiten minutengenau erfasst.',
+    'Kilometer: Straßen-km der Route über alle Orte des Tages (Kommen › Zwischenstopps › Gehen), ermittelt per Routenplaner.' + (anyManual ? ' * = manuell eingetragen.' : ''),
+    'Orte und Routen: © OpenStreetMap-Mitwirkende.'
+  ];
+  for(const n of notes){ if(cy < 40){ newPage(); } txt(L, cy, n, 7.5, false); cy -= 10; }
   pages.push(ops.join('\n'));
-  // Seitenzahlen
   if(pages.length > 1) pages.forEach((p, i) => {
-    ops = []; rtxt(R, 30, 'Seite ' + (i+1) + ' von ' + pages.length, 8, false); pages[i] = p + '\n' + ops.join('\n');
+    ops = []; rtxt(R, 22, 'Seite ' + (i+1) + ' von ' + pages.length, 7.5, false); pages[i] = p + '\n' + ops.join('\n');
   });
 
-  // PDF-Objekte zusammenbauen
-  const objs = [];
-  const n = pages.length;
-  // 1 Katalog, 2 Seitenbaum, 3 Helvetica, 4 Helvetica-Bold, danach je Seite: Seite + Inhalt
-  const kids = []; for(let i=0;i<n;i++) kids.push((5+2*i)+' 0 R');
+  const objs = [], n = pages.length, kids = [];
+  for(let i=0;i<n;i++) kids.push((5+2*i)+' 0 R');
   objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
   objs[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>';
   objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
@@ -381,15 +590,14 @@ function buildPDF(y, m){
     objs[5+2*i] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+2*i)+' 0 R >>';
     objs[6+2*i] = '<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream';
   });
-  let out = '%PDF-1.4\n', offs = [];
+  let out = '%PDF-1.4\n'; const offs = [];
   for(let i=1;i<objs.length;i++){ offs[i] = out.length; out += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
   const xref = out.length;
   out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n';
   for(let i=1;i<objs.length;i++) out += String(offs[i]).padStart(10,'0') + ' 00000 n \n';
   out += 'trailer\n<< /Size ' + objs.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
-  // Alle Zeichen sind ASCII -> 1 Byte je Zeichen
   const bytes = new Uint8Array(out.length);
-  for(let i=0;i<out.length;i++) bytes[i] = out.charCodeAt(i);
+  for(let i=0;i<out.length;i++) bytes[i] = out.charCodeAt(i) & 255;
   return bytes;
 }
 window.__buildPDF = buildPDF; // für Tests
@@ -401,7 +609,6 @@ $('pdfBtn').onclick = async () => {
     try{ await navigator.share({files:[file]}); return; }
     catch(e){ if(e.name === 'AbortError') return; }
   }
-  // Ausweichweg: PDF anzeigen bzw. herunterladen
   const url = URL.createObjectURL(file);
   const a = document.createElement('a'); a.href = url; a.download = fname; a.target = '_blank';
   document.body.appendChild(a); a.click(); a.remove();
@@ -409,27 +616,69 @@ $('pdfBtn').onclick = async () => {
 };
 
 // ---------- Bearbeiten-Dialog ----------
-let editKey = null;
+let editKey = null, editOld = null;
+function stopRow(t, ort){
+  const div = document.createElement('div'); div.className = 'stoprow';
+  div.innerHTML = '<input type="time" class="sT"><input class="sO" placeholder="Ort" autocomplete="off"><button type="button" aria-label="Zwischenstopp entfernen">✕</button>';
+  div.querySelector('.sT').value = t || ''; div.querySelector('.sO').value = ort || '';
+  div.querySelector('button').onclick = () => div.remove();
+  $('fStops').appendChild(div);
+}
 function openEdit(k, isNew){
   editKey = k;
   const d = db.days[k] || {};
+  editOld = JSON.parse(JSON.stringify(d));
   $('dlgTitle').textContent = isNew ? 'Tag nachtragen' : 'Tag bearbeiten';
   $('fDate').value = k; $('fK').value = d.k||''; $('fG').value = d.g||'';
+  $('fKO').value = (ptOf(d,'k')||{}).ort || '';
+  $('fGO').value = (ptOf(d,'g')||{}).ort || '';
+  $('fStops').innerHTML = '';
+  stopsOf(d).forEach(p => stopRow(p.t, p.ort));
+  $('fKm').value = d.kmM != null ? d.kmM : '';
+  $('fKm').placeholder = d.km != null ? ('automatisch: ' + d.km + ' km') : 'automatisch';
   $('dlgDel').style.display = db.days[k] ? '' : 'none';
   $('dlg').showModal();
 }
+$('addStop').onclick = () => stopRow('', '');
 document.querySelectorAll('.clr').forEach(b => b.onclick = () => { $(b.dataset.c).value = ''; });
+
+// Punkt aus Formular übernehmen: gleicher Ort -> Koordinaten behalten, neuer Ort -> neu suchen
+function mergePoint(old, typ, t, ort){
+  ort = ort.trim();
+  if(!t && !ort && !(old && old.lat != null)) return null;
+  const p = {typ, t: t || (old && old.t) || ''};
+  if(old && ort && ort === (old.ort || '')){ Object.assign(p, old, {typ, t:p.t}); }
+  else if(old && !ort && old.lat != null){ p.lat = old.lat; p.lon = old.lon; }
+  else if(ort){ p.ort = ort; p.ortM = true; }
+  else if(!t) return null;
+  delete p.geoFail; if(p.loc === 'fail') delete p.loc;
+  return p;
+}
 $('dlgForm').addEventListener('submit', e => {
   if(e.submitter && e.submitter.value !== 'save') return;
   const k = $('fDate').value; if(!k) return;
   if(k !== editKey && db.days[k] && !confirm('Für den '+fmtDate(k)+' gibt es schon Einträge. Überschreiben?')){ e.preventDefault(); return; }
   snapshot();
-  if(k !== editKey) delete db.days[editKey];
+  const old = editOld || {};
+  const oldStops = stopsOf(old);
+  const pts = [];
+  const pk = mergePoint(ptOf(old,'k'), 'k', $('fK').value, $('fKO').value); if(pk) pts.push(pk);
+  [...$('fStops').querySelectorAll('.stoprow')].forEach((row, i) => {
+    const ps = mergePoint(oldStops[i], 's', row.querySelector('.sT').value, row.querySelector('.sO').value); if(ps) pts.push(ps);
+  });
+  const pg = mergePoint(ptOf(old,'g'), 'g', $('fG').value, $('fGO').value); if(pg) pts.push(pg);
   const n = {};
   if($('fK').value) n.k = $('fK').value;
   if($('fG').value) n.g = $('fG').value;
-  if(Object.keys(n).length) db.days[k] = n; else delete db.days[k];
-  save(); renderAll(); toast('Gespeichert', true);
+  if(pts.length){ n.pts = pts; sortPts(n); }
+  // km: unverändert lassen, wenn sich die Orte nicht geändert haben
+  const sig = d => JSON.stringify(ptsOf(d).map(p => [p.lat, p.lon, p.ort]));
+  if(old.km != null && sig(old) === sig(n)) n.km = old.km;
+  const kmIn = $('fKm').value.trim();
+  if(kmIn !== '' && !isNaN(+kmIn)) n.kmM = Math.round(+kmIn);
+  if(k !== editKey) delete db.days[editKey];
+  if(n.k || n.g || n.pts) db.days[k] = n; else delete db.days[k];
+  save(); renderAll(); toast('Gespeichert', true); resolveAll();
 });
 $('dlgDel').onclick = () => {
   if(!confirm('Einträge vom '+fmtDate(editKey)+' löschen?')) return;
@@ -455,7 +704,7 @@ $('importFile').onchange = async e => {
     const d = JSON.parse(await f.text());
     if(!d || typeof d.days !== 'object') throw new Error('Keine gültige Sicherungsdatei');
     if(!confirm('Sicherung mit '+Object.keys(d.days).length+' Tagen wiederherstellen? Aktuelle Daten werden ersetzt.')) return;
-    db = {name: d.name||'', days: d.days}; save(); renderAll(); toast('Sicherung wiederhergestellt');
+    db = {name: d.name||'', days: d.days}; save(); renderAll(); toast('Sicherung wiederhergestellt'); resolveAll();
   }catch(err){ alert('Fehler: ' + err.message); }
   e.target.value = '';
 };
@@ -473,11 +722,14 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 
 function renderAll(){
   renderToday(); renderMonth();
-  $('sName').value = db.name || '';
+  if(document.activeElement !== $('sName')) $('sName').value = db.name || '';
   $('storeInfo').textContent = Object.keys(db.days).length + ' Tage gespeichert · Version ' + VERSION;
 }
+// Hängengebliebene Standortabfragen (App wurde geschlossen) aufräumen
+for(const k in db.days) for(const p of ptsOf(db.days[k])) if(p.loc === 'pending') p.loc = 'fail';
 renderAll();
-document.addEventListener('visibilitychange', () => { if(!document.hidden){ db = load(); renderAll(); } });
+resolveAll();
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ renderAll(); resolveAll(); } });
 setInterval(renderToday, 60000);
 
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
